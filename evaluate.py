@@ -16,7 +16,7 @@ def main():
     p.add_argument("--split", choices=["val", "test"], required=True)
     p.add_argument("--adapters", nargs="*", default=[], help="merged in the order given")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--batch-size", type=int, default=32)
+    p.add_argument("--batch-size", type=int, default=128)
     p.add_argument("--max-new-tokens", type=int, default=400)
     p.add_argument("--limit", type=int)
     a = p.parse_args()

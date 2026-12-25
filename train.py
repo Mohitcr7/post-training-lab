@@ -23,7 +23,9 @@ def main():
     p.add_argument("--batch-size", type=int)
     p.add_argument("--max-steps", type=int)
     p.add_argument("--num-generations", type=int, default=8)
-    p.add_argument("--max-completion-length", type=int, default=300)
+    p.add_argument("--max-completion-length", type=int, default=400, help="same limit as evaluate.py")
+    p.add_argument("--steps-per-generation", type=int, default=4,
+                   help="sample this many batches at once: on a T4 a big batch costs little more than a small one")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -51,16 +53,16 @@ def main():
 
         def correctness(completions, answer, trainer_state, **kwargs):
             rewards = correctness_reward(completions, answer)
-            if trainer_state.global_step % 10 == 0:  # kept for reading by hand when looking for reward hacking
-                for c, gold, r in zip(completions, answer, rewards):
-                    samples.write(json.dumps({"step": trainer_state.global_step, "answer": gold, "reward": r,
-                                              "completion": c[-1]["content"]}) + "\n")
-                samples.flush()
+            for c, gold, r in zip(completions, answer, rewards):  # kept to read by hand for reward hacking
+                samples.write(json.dumps({"step": trainer_state.global_step, "answer": gold, "reward": r,
+                                          "completion": c[-1]["content"]}) + "\n")
+            samples.flush()
             return rewards
 
-        config = GRPOConfig(**shared, learning_rate=a.lr or 2e-5, max_steps=a.max_steps or 200,
+        config = GRPOConfig(**shared, learning_rate=a.lr or 2e-5, max_steps=a.max_steps or 100,
                             per_device_train_batch_size=a.batch_size or 32, num_generations=a.num_generations,
-                            max_completion_length=a.max_completion_length)
+                            max_completion_length=a.max_completion_length,
+                            steps_per_generation=a.steps_per_generation)
         trainer = GRPOTrainer(model=model, args=config, train_dataset=train, processing_class=tok,
                               reward_funcs=correctness, peft_config=lora)
 

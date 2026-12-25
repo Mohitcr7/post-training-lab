@@ -3,9 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=${PY:-uv run python}
+TEST_LIMIT=${TEST_LIMIT:-1319}  # the whole test set; every arm must use the same value
 
 train() { [ -f "$2/train.json" ] || $PY train.py "$1" --out "$2" "${@:3}"; }
-test_() { [ -f "$1/test.json" ] || $PY evaluate.py --split test --out "$1" "${@:2}"; }
+test_() { [ -f "$1/test.json" ] || $PY evaluate.py --split test --limit "$TEST_LIMIT" --out "$1" "${@:2}"; }
 
 [ -f data/overlap.json ] || $PY data.py
 test_ runs/base

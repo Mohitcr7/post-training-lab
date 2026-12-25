@@ -44,12 +44,12 @@ def test_sft_then_grpo_then_evaluate(tiny):
     sft, grpo = tiny / "sft", tiny / "grpo"
     run(train, "sft", "--seed", 0, "--out", sft, "--max-steps", 2, "--batch-size", 2)
     run(train, "grpo", "--seed", 0, "--out", grpo, "--start", sft / "adapter", "--max-steps", 2, "--batch-size", 4,
-        "--num-generations", 2, "--max-completion-length", 8)
+        "--num-generations", 2, "--max-completion-length", 8, "--steps-per-generation", 2)
     run(evaluate, "--split", "test", "--out", grpo, "--adapters", sft / "adapter", grpo / "adapter",
         "--batch-size", 4, "--max-new-tokens", 8)
     assert any("loss" in h for h in json.loads((sft / "train.json").read_text())["history"])
     history = json.loads((grpo / "train.json").read_text())["history"]
     assert any("rewards/correctness/mean" in h for h in history)
-    assert len((grpo / "train_samples.jsonl").read_text().splitlines()) == 4
+    assert len((grpo / "train_samples.jsonl").read_text().splitlines()) == 8  # one generation of 2 batches of 4
     summary = json.loads((grpo / "test.json").read_text())
     assert summary["n"] == 8 and 0 <= summary["strict"] <= summary["lenient"] <= 1
