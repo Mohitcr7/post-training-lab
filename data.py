@@ -4,17 +4,23 @@ import json
 import re
 from pathlib import Path
 
+from reward import strict_answer, to_number
+
 DATASET, REVISION = "openai/gsm8k", "740312add88f781978c0658806c59bc2815b9866"
 DATA = Path(__file__).parent / "data"
 VAL_SIZE = 300
 NEAR_DUPLICATE = 0.6  # Jaccard overlap of word 5-grams
 
-INSTRUCTION = ("Solve the problem step by step. "
-               "Then write the final answer on the last line as: #### <number>")
+INSTRUCTION = r"Solve the problem step by step. Then give the final answer once, as a plain number inside \boxed{}."
 
 
 def prompt(question):
     return [{"role": "user", "content": f"{question}\n\n{INSTRUCTION}"}]
+
+
+def target(row):
+    """The answer SFT trains on: the worked solution, then the required format."""
+    return f"{row['solution']}\n\\boxed{{{row['answer']}}}"
 
 
 def words(text):
@@ -57,7 +63,7 @@ def overlap(kept, held_out):
 def convert(row):
     solution, answer = row["answer"].split("####")
     solution = re.sub(r"<<.*?>>", "", solution).strip()  # drop GSM8K calculator annotations
-    return {"question": row["question"].strip(), "solution": solution, "answer": answer.strip()}
+    return {"question": row["question"].strip(), "solution": solution, "answer": f"{to_number(answer.strip()):f}"}
 
 
 def load(split):
@@ -79,6 +85,9 @@ def main():
     removed = [train[i]["question"] for i in sorted(drop)]
     train = [r for i, r in enumerate(train) if i not in drop]
     after = {"train_vs_test": overlap(train, test), "train_vs_val": overlap(train, val)}
+
+    for r in train + val + test:
+        assert strict_answer(target(r)) == to_number(r["answer"]), r
 
     DATA.mkdir(exist_ok=True)
     splits = {"train": train, "val": val, "test": test}

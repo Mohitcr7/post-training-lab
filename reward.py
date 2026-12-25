@@ -3,7 +3,8 @@ import re
 from decimal import Decimal
 
 NUM = r"-?(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
-FINAL_LINE = re.compile(rf"####[ \t]*\$?({NUM})\.?")
+NUMBER_BOX = re.compile(rf"\\boxed\{{\s*(?:\\?\$)?\s*({NUM})\s*\}}")
+ANY_BOX = re.compile(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}")
 ANY_NUM = re.compile(rf"(?<![0-9.,]){NUM}")
 
 
@@ -12,17 +13,20 @@ def to_number(text):
 
 
 def strict_answer(text):
-    """The number on the last line, only if it reads '#### <number>' and '####' appears once."""
-    text = text.strip()
-    if text.count("####") != 1:
-        return None  # several final answers is a guess, not an answer
-    match = FINAL_LINE.fullmatch(text.splitlines()[-1].strip())
+    r"""The number in \boxed{}, only if there is one box and it holds a plain number. Text may follow the box."""
+    if text.count(r"\boxed") != 1:
+        return None  # several boxed answers is a guess, not an answer
+    match = NUMBER_BOX.search(text)
     return to_number(match[1]) if match else None
 
 
 def lenient_answer(text):
-    """The last number anywhere. Reported beside strict so format gains and maths gains stay apart."""
-    found = ANY_NUM.findall(text)
+    """The last number in the last box, or the last number anywhere if no box holds one.
+
+    Reported beside strict, so format gains and maths gains stay apart. Strictly right is always leniently right.
+    """
+    boxes = ANY_BOX.findall(text)
+    found = (ANY_NUM.findall(boxes[-1]) if boxes else []) or ANY_NUM.findall(text)
     return to_number(found[-1]) if found else None
 
 

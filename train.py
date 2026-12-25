@@ -41,7 +41,7 @@ def main():
         from trl import SFTConfig, SFTTrainer
         train = Dataset.from_list([{
             "prompt": data.prompt(r["question"]),
-            "completion": [{"role": "assistant", "content": f"{r['solution']}\n#### {r['answer']}"}],
+            "completion": [{"role": "assistant", "content": data.target(r)}],
         } for r in rows])
         config = SFTConfig(**shared, learning_rate=a.lr or 1e-4, num_train_epochs=1, max_steps=a.max_steps or -1,
                            per_device_train_batch_size=a.batch_size or 16, max_length=768)
@@ -59,7 +59,7 @@ def main():
             samples.flush()
             return rewards
 
-        config = GRPOConfig(**shared, learning_rate=a.lr or 2e-5, max_steps=a.max_steps or 100,
+        config = GRPOConfig(**shared, learning_rate=a.lr or 1e-4, max_steps=a.max_steps or 100,
                             per_device_train_batch_size=a.batch_size or 32, num_generations=a.num_generations,
                             max_completion_length=a.max_completion_length,
                             steps_per_generation=a.steps_per_generation)

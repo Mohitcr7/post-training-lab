@@ -15,13 +15,25 @@ problems, and how much of any gain is maths rather than learning the answer form
   `data/overlap.json`. This cannot show whether Qwen saw GSM8K in its own pretraining.
 - **SFT:** LoRA (rank 16), one pass over GSM8K's worked solutions.
 - **GRPO:** a new LoRA, 100 steps of 4 questions with 8 samples each. Samples are drawn 128 at a
-  time and used over 4 steps, so they can be up to 3 updates old. Reward is 1 if the last line is `#### <number>`,
-  the number is right, and `####` appears once. Otherwise it is 0.
+  time and used over 4 steps, so they can be up to 3 updates old. Reward is 1 if
+  the answer has exactly one `\boxed{}`, it holds a plain number, and the number is right. Otherwise it is 0.
 - **Ablation:** GRPO with and without the SFT stage, seeds 0, 1 and 2.
-- **Metrics:** strict accuracy uses the reward's rule. Lenient accuracy takes the last number anywhere. If strict rises
-  and lenient does not, the model learned the format, not the maths. All evaluation is greedy decoding.
+- **Metrics:** strict accuracy uses the reward's rule. Lenient accuracy also accepts several boxes, units inside the
+  box, or no box, and takes the last number. If strict rises and lenient does not, the model learned the format, not
+  the maths. All evaluation is greedy decoding.
 - **Test size:** all 1,319 questions if one evaluation is projected to take 10 minutes or less on the GPU used,
   otherwise the first 500. This rule was fixed on timing alone, before any test question was run.
+
+## Changes made before any test question was run
+
+- **Answer format.** The first version asked for a last line of `#### <number>`. On 64 validation questions the
+  untouched model never wrote it (strict 0%, lenient 56%), and 55 of its answers used `\boxed{}` instead. In a 5-step
+  GRPO trial 1 of 160 sampled answers earned a reward, so GRPO without SFT had almost nothing to learn from. Every arm
+  now uses `\boxed{}`. These figures were read off the Colab screen; that session's logs were not kept.
+- **Length.** That version projected 18.1 hours on a Colab T4. GRPO went from 200 steps to 100, with larger generation
+  and evaluation batches.
+- **GRPO learning rate.** Raised from 2e-5 to 1e-4 by judgement, because 100 steps is short. It is checked on validation
+  questions with the seed 0 GRPO-only run before the rest of the study, so that arm had a small tuning advantage.
 
 ## Results
 
@@ -46,5 +58,5 @@ uv run pytest
 On Colab: build the upload with the command below, open `colab.ipynb` in Colab with a GPU, and run the cells in order.
 
 ```bash
-git archive -o post-training-lab.zip HEAD
+git archive -o post-training-lab-v2.zip HEAD
 ```
