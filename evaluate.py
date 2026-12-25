@@ -23,7 +23,7 @@ def main():
 
     device = models.device()
     model, tok = models.load(a.adapters)
-    model.to(device, torch.float16 if device != "cpu" else torch.float32).eval()
+    model.to(device, models.dtype()).eval()
     rows = data.load(a.split)[:a.limit]
     rows.sort(key=lambda r: len(r["question"]))  # similar lengths together, less padding
 
@@ -47,7 +47,7 @@ def main():
 
     mean = lambda key: sum(r[key] for r in records) / len(records)
     summary = {"split": a.split, "n": len(records), "model": models.MODEL, "revision": models.REVISION,
-               "adapters": a.adapters, "device": device, "max_new_tokens": a.max_new_tokens,
+               "adapters": a.adapters, "device": device, "dtype": str(models.dtype()), "max_new_tokens": a.max_new_tokens,
                "seconds": round(time.time() - start, 1),
                **{k: mean(k) for k in ("strict", "lenient", "formatted", "truncated", "tokens")}}
     a.out.mkdir(parents=True, exist_ok=True)

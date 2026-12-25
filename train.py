@@ -31,7 +31,7 @@ def main():
     rows = data.load("train")
     lora = LoraConfig(r=16, lora_alpha=32, task_type="CAUSAL_LM", target_modules=[
         "q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
-    bf16 = not torch.cuda.is_available() or torch.cuda.is_bf16_supported(including_emulation=False)
+    bf16 = models.dtype() == torch.bfloat16
     shared = dict(output_dir=str(a.out / "trainer"), seed=a.seed, bf16=bf16, fp16=not bf16,
                   logging_steps=1, save_strategy="no", report_to="none")
 
