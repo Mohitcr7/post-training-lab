@@ -3,7 +3,8 @@
 **Question.** Does a supervised (SFT) stage before reinforcement learning (GRPO) help a 0.5B model solve maths word
 problems, and how much of any gain is maths rather than learning the answer format?
 
-**Status.** The code is tested. The full study has not been run yet, so there are no results.
+**Status: in progress.** The code is tested and the validation check below has passed. The full study has started on a
+free Colab T4 and is paused at the GPU usage limit, so there are no test results yet.
 
 ## Method
 
@@ -47,10 +48,15 @@ problems, and how much of any gain is maths rather than learning the answer form
   A gain is not required and is not a result: one seed on 300 questions cannot show one. If 1e-4 is rejected, 2e-5 is
   tried once under the same rule. If that fails too, the design is reconsidered before any test question is run.
 
+  Outcome: 1e-4 was kept. On the 300 validation questions, untouched model against seed 0 GRPO-only: strict 60.0% and
+  60.3%, right format 89.7% and 94.0%, cut off 11.3% and 5.0%, mean length 294 and 243 tokens. Mean training reward by
+  quarter was 0.451, 0.464, 0.552 and 0.493. That is no evidence of an accuracy gain. These figures were read off the
+  Colab screen; the logs will be added with the full results.
+
 ## Results
 
 <!-- results -->
-Not run yet.
+No test results yet. The full study is in progress.
 <!-- /results -->
 
 `report.py` writes this table from `runs/*/test.json`. Every completion is kept in `runs/*/test_samples.jsonl`.
