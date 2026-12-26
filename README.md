@@ -22,7 +22,8 @@ problems, and how much of any gain is maths rather than learning the answer form
   box, or no box, and takes the last number. If strict rises and lenient does not, the model learned the format, not
   the maths. All evaluation is greedy decoding.
 - **Test size:** all 1,319 questions if one evaluation is projected to take 10 minutes or less on the GPU used,
-  otherwise the first 500. This rule was fixed on timing alone, before any test question was run.
+  otherwise the first 500. This rule was fixed on timing alone, before any test question was run. The projection was
+  6 minutes on a Colab T4, so all 1,319 are used.
 
 ## Changes made before any test question was run
 
@@ -34,6 +35,17 @@ problems, and how much of any gain is maths rather than learning the answer form
   and evaluation batches.
 - **GRPO learning rate.** Raised from 2e-5 to 1e-4 by judgement, because 100 steps is short. It is checked on validation
   questions with the seed 0 GRPO-only run before the rest of the study, so that arm had a small tuning advantage.
+
+  Rule, written before that run finished: 1e-4 is **rejected** if any of these holds, and kept otherwise.
+  - Validation strict accuracy is 6 or more points below the untouched model. That is about 2 standard errors of the
+    difference on 300 questions.
+  - The share of answers in the right format falls by more than 5 points.
+  - The share of answers cut off at the length limit rises by more than 5 points.
+  - Mean training reward in the last quarter is more than 0.10 below the first quarter. Each quarter covers only 100
+    questions, so smaller moves are noise.
+
+  A gain is not required and is not a result: one seed on 300 questions cannot show one. If 1e-4 is rejected, 2e-5 is
+  tried once under the same rule. If that fails too, the design is reconsidered before any test question is run.
 
 ## Results
 
