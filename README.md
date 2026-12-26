@@ -38,7 +38,7 @@ problems, and how much of any gain is maths rather than learning the answer form
 
   Rule, written before that run finished: 1e-4 is **rejected** if any of these holds, and kept otherwise.
   - Validation strict accuracy is 6 or more points below the untouched model. That is about 2 standard errors of the
-    difference on 300 questions.
+    difference on the same 300 questions, assuming a quarter of the answers change between right and wrong.
   - The share of answers in the right format falls by more than 5 points.
   - The share of answers cut off at the length limit rises by more than 5 points.
   - Mean training reward in the last quarter is more than 0.10 below the first quarter. Each quarter covers only 100
